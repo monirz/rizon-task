@@ -72,18 +72,10 @@ func (s *Server) RequestLoginLink(w http.ResponseWriter, r *http.Request) {
 	// Increment rate limit counter
 	s.AuthService.IncrementRequestCount(input.Email)
 
-	// Generate deep link for the app (not API URL)
-	// For Expo Go: exp://192.168.x.x:8081/--/auth?token=xxx
-	// For production: rizon://auth?token=xxx
-	appDeepLink := "rizon://auth?token=" + authToken.Token
-	expoDeepLink := "exp://" + s.Config.ExpoHost + "/--/auth?token=" + authToken.Token
 	// HTTP link that works in messaging apps - redirects to deep link
 	httpLink := "http://" + s.Config.ExpoHost[:strings.Index(s.Config.ExpoHost, ":")] + ":8080/auth/open?token=" + authToken.Token
 
-	log.Printf("[EMAIL MOCK] Magic link for %s:", input.Email)
-	log.Printf("  Click this on phone: %s", httpLink)
-	log.Printf("  Direct deep link:    %s", appDeepLink)
-	log.Printf("  Expo Go dev:         %s", expoDeepLink)
+	log.Printf("[EMAIL MOCK] Magic link for %s: %s", input.Email, httpLink)
 
 	response.JSON(w, http.StatusOK, "login link sent to email", map[string]interface{}{
 		"message": "check your email for the login link",
